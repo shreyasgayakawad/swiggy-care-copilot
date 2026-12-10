@@ -21,11 +21,33 @@ RULE_TABLE_MD = """| Condition / Intent | Tools Selected |
 |---|---|
 | Empty or whitespace-only message | None (polite refusal) |
 | Malformed order ID (not `ORD` + 6 digits) | None (polite refusal) |
+| Pure greeting / introduction (no order ID, no `?`, no policy/complaint keywords) | None (reply via `build_prompt` + `mock_llm` with `[MEMORY]`) |
 | Memory recall: name / last order complained about | None (`key_facts` from `Memory`) |
 | Memory recall: earlier question ("what did I ask earlier") | `Memory.recall(query, k=2)` |
 | Valid order ID (explicit or remembered for lateness/compensation) | `get_order_details` -> (if found) `check_delay_compensation`, `predict_refund_risk` |
 | Order ID not found (`get_order_details` returns error) | Stop immediately (no other tool) -> polite refusal |
 | Policy / general care question (no active order ID) | `search_policy` |"""
+
+
+_GREETING_START_RE = re.compile(r"^\s*(?:hi|hello|hey|good morning|good afternoon|good evening|i am|my name is)\b", re.IGNORECASE)
+_GREETING_NAME_RE = re.compile(r"\b(?:[Mm]y name is|[Ii] am)\s+([A-Z][a-zA-Z]+)\b")
+_COMPLAINT_OR_POLICY_WORDS = {
+    "order", "late", "delay", "delayed", "refund", "payment", "upi", "card", "wallet",
+    "cash", "cod", "cancel", "cancelled", "cancellation", "promo", "coupon", "discount",
+    "gold", "membership", "app", "freeze", "freezes", "crash", "crashes", "otp", "login",
+    "password", "missing", "wrong", "item", "cold", "stale", "hair", "spilled", "quality",
+    "compensation", "credit", "escalate", "escalation", "policy", "number", "mobile",
+    "sim", "account", "address", "delivery", "deliver", "delivered", "debited", "deducted",
+}
+
+
+def _is_pure_greeting(raw_text: str, found_ords: list[str]) -> bool:
+    if found_ords or "?" in raw_text:
+        return False
+    if not _GREETING_START_RE.search(raw_text):
+        return False
+    words = set(re.findall(r"[a-z]+", raw_text.lower()))
+    return not bool(words & _COMPLAINT_OR_POLICY_WORDS)
 
 
 def _is_key_fact_recall(msg_lower: str) -> bool:
@@ -94,6 +116,22 @@ def run_agent(message: str, session: Memory) -> dict:
             "id": "MEMORY",
             "text": f"Your name is {name} (from {city}) and the order you complained about is {last_ord}.",
         })
+
+    elif _is_pure_greeting(raw_text, found_ords):
+        m_name = _GREETING_NAME_RE.search(raw_text)
+        name = m_name.group(1) if m_name else session.key_facts.get("name")
+        greeting_text = (
+            f"Hello {name}, how can I help you with your order or our care policies today?"
+            if name
+            else "Hello, how can I help you with your order or our care policies today?"
+        )
+        trace.append({
+            "thought": "Message is a pure greeting or introduction; no tool needed.",
+            "action": "none",
+            "action_input": {},
+            "observation": "greeting, no tool needed",
+        })
+        context_chunks.append({"id": "MEMORY", "text": greeting_text})
 
     else:
         # Determine active order ID (explicit or remembered when asking about lateness/compensation)
