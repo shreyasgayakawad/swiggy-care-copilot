@@ -66,6 +66,7 @@ Cost model: INR 15 per False Positive, INR 120 per False Negative. *(Limitation:
 | 0.5000 | 18.0000 | 1.0000 | 67.0000 | 714.0000 | 0.9474 | 0.2118 | 0.3462 | 8055.0000 |
 
 - **Cheapest threshold (`RISK_THRESHOLD`):** `0.2` (Total cost = INR 6495)
+RISK_THRESHOLD=0.2 is the lowest value in the required grid (0.2, 0.3, 0.4, 0.5), so the true cost minimum may lie below 0.2; the brief restricts the grid, so lower values were not evaluated.
 
 ## 7. Regularization & Feature Interpretation
 - **L2 Logistic Regression (`C=0.1, solver='liblinear'`):** 0 exact zero coefficients.

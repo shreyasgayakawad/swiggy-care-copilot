@@ -13,6 +13,7 @@ Swiggy Care Copilot is an end-to-end synthetic food-delivery care intelligence s
 ```bash
 pip install -r requirements.txt
 ```
+Installing torch can take several minutes on a fresh environment.
 
 ## How to reproduce
 Run these commands in order from the repository root:
