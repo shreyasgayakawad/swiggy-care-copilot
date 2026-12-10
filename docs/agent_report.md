@@ -5,6 +5,7 @@
 |---|---|
 | Empty or whitespace-only message | None (polite refusal) |
 | Malformed order ID (not `ORD` + 6 digits) | None (polite refusal) |
+| Pure greeting / introduction (no order ID, no `?`, no policy/complaint keywords) | None (reply via `build_prompt` + `mock_llm` with `[MEMORY]`) |
 | Memory recall: name / last order complained about | None (`key_facts` from `Memory`) |
 | Memory recall: earlier question ("what did I ask earlier") | `Memory.recall(query, k=2)` |
 | Valid order ID (explicit or remembered for lateness/compensation) | `get_order_details` -> (if found) `check_delay_compensation`, `predict_refund_risk` |
@@ -23,27 +24,27 @@
 
 ### Turn 1
 - **User:** Hi, I am Aarav from Pune.
-- **AI:** No policy found for this question.
-- **Tools called:** search_policy
-- **Buffer tokens (view):** 12 | **Older turns dropped:** 0 | **Recalled turns:** None
+- **AI:** Hello Aarav, how can I help you with your order or our care policies today? [MEMORY]
+- **Tools called:** None
+- **Buffer tokens (view):** 22 | **Older turns dropped:** 0 | **Recalled turns:** None
 
 ### Turn 2
 - **User:** My order ORD000266 was very late.
 - **AI:** Order ORD000266 arrived 104 minutes after the promised ETA (promised 30 min, actual 134 min), so you are eligible for INR 100 wallet credit under policy P01. [P01]
 - **Tools called:** get_order_details, check_delay_compensation, predict_refund_risk
-- **Buffer tokens (view):** 46 | **Older turns dropped:** 0 | **Recalled turns:** None
+- **Buffer tokens (view):** 56 | **Older turns dropped:** 0 | **Recalled turns:** None
 
 ### Turn 3
 - **User:** Will I get any compensation for it?
 - **AI:** Order ORD000266 arrived 104 minutes after the promised ETA (promised 30 min, actual 134 min), so you are eligible for INR 100 wallet credit under policy P01. [P01]
 - **Tools called:** get_order_details, check_delay_compensation, predict_refund_risk
-- **Buffer tokens (view):** 81 | **Older turns dropped:** 0 | **Recalled turns:** None
+- **Buffer tokens (view):** 91 | **Older turns dropped:** 0 | **Recalled turns:** None
 
 ### Turn 4
 - **User:** Also what is the refund timeline for UPI?
 - **AI:** Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]
 - **Tools called:** search_policy
-- **Buffer tokens (view):** 134 | **Older turns dropped:** 0 | **Recalled turns:** None
+- **Buffer tokens (view):** 144 | **Older turns dropped:** 0 | **Recalled turns:** None
 
 ### Turn 5
 - **User:** Can I use two promo codes next time?
