@@ -357,6 +357,7 @@ def train_and_evaluate() -> dict:
         _df_to_md(thresh_df),
         "",
         f"- **Cheapest threshold (`RISK_THRESHOLD`):** `{risk_threshold}` (Total cost = INR {int(best_thr_row['Total Cost (INR)'])})",
+        f"RISK_THRESHOLD={risk_threshold} is the lowest value in the required grid (0.2, 0.3, 0.4, 0.5), so the true cost minimum may lie below {risk_threshold}; the brief restricts the grid, so lower values were not evaluated.",
         "",
         "## 7. Regularization & Feature Interpretation",
         f"- **L2 Logistic Regression (`C=0.1, solver='liblinear'`):** {l2_zeros} exact zero coefficients.",
